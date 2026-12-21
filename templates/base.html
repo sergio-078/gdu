@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Плановые события на сетях связи{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+
+    {% block extra_css %}
+    
+    {% endblock %}
+
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Навигация -->
+        {% if perms.app_dictionary.can_edit_dictionaries or user.is_superuser %}
+        <nav class="navbar">
+            <span class="navbar-brand">Плановые события</span>
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="dictDropdown"
+                       onclick="event.preventDefault(); this.parentElement.classList.toggle('show');">
+                        🖥 Оборудование
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="dictDropdown">
+                        <li><a class="dropdown-item" href="{% url 'app_units:units_tree' %}">Всё оборудование</a></li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                АМС
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">АМС</a></li>
+                                <li><a class="dropdown-item" href="">Трубостойки</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Передача данных
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_units:switch_list' %}">Коммутаторы</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_units:router_list' %}">Маршрутизаторы</a></li>
+                                <li><a class="dropdown-item" href="">Медиаконверторы</a></li>
+                                <li><a class="dropdown-item" href="">Модемы</a></li>
+                                <li><a class="dropdown-item" href="">Мультиплексоры</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Радиосвязь
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">БШПД</a></li>
+                                <li><a class="dropdown-item" href="">РРС</a></li>
+                                <li><a class="dropdown-item" href="">Радиостанции УКВ</a></li>
+                                <li><a class="dropdown-item" href="">Радиостанции DMR</a></li>
+                                <li><a class="dropdown-item" href="">Радиостанции TETRA</a></li>
+                                <li><a class="dropdown-item" href="">Радиомодемы телемеханики</a></li>
+                                <li><a class="dropdown-item" href="">МЗССС</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Селекторы/конференции
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">Аудиоселекторное оборудование</a></li>
+                                <li><a class="dropdown-item" href="">ВКС</a></li>
+                                <li><a class="dropdown-item" href="">Телефонная конференция</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Телевидение
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">Кабельное ТВ</a></li>
+                                <li><a class="dropdown-item" href="">Промышленное ТВ</a></li>
+                                <li><a class="dropdown-item" href="">Спутниковое ТВ</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Телефония
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">АТС</a></li>
+                                <li><a class="dropdown-item" href="">VoIP шлюзы</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Часофикация
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">Сервер точного времени</a></li>
+                                <li><a class="dropdown-item" href="">Системы часофикации</a></li>
+                                <li><a class="dropdown-item" href="">Часы</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                ЭПУ
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">Электропитающее оборудование</a></li>
+                                <li><a class="dropdown-item" href="">АКБ</a></li>
+                                <li><a class="dropdown-item" href="">Бензогенераторы</a></li>
+                                <li><a class="dropdown-item" href="">Шкафы/щиты</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                Разное
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="">Серверы</a></li>
+                                <li><a class="dropdown-item" href="">Устройства хранения данных</a></li>
+                                <li><a class="dropdown-item" href="">Устройства записи разговоров</a></li>
+                                <li><a class="dropdown-item" href="">АКСУ</a></li>
+                                <li><a class="dropdown-item" href="">Системы оповещения</a></li>
+                                <li><a class="dropdown-item" href="">Системы радиовещания</a></li>
+                                <li><a class="dropdown-item" href="">Оборудование документирования</a></li>
+                                <li><a class="dropdown-item" href="">Терминалы мониторинга и управления</a></li>
+                            </ul>
+                        </li>
+                            
+                        </li>    
+                    </ul>
+                </li>
+                {% if perms.app_search.can_search %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'app_search:search' %}">🔍 Поиск</a>
+                </li>
+                {% endif %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="dictDropdown"
+                       onclick="event.preventDefault(); this.parentElement.classList.toggle('show');">
+                        📚 Справочники
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="dictDropdown">
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                📍 Месторасположение
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:territorial_subject_list' %}">Субъекты территорий</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:territorial_region_list' %}">Регионы территорий</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:territory_list' %}">Территории</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:area_list' %}">Площадки</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:building_list' %}">Здания</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:room_list' %}">Помещения</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:telecom_box_list' %}">Шкафы</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:location_type_list' %}">Типы мест установки</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                🔌 Оборудование
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:country_list' %}">Страны</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:manufacturer_list' %}">Производители</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:type_list' %}">Типы оборудования</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:equipment_list' %}">Модели оборудования</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:status_list' %}">Статусы оборудования</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:port_type_list' %}">Типы портов</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:power_voltage_list' %}">Напряжения блоков питания</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:equipment_modification_list' %}">Модификации оборудования</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                🌐 Сервисы
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:service_list' %}">Перечень сервисов</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:service_violation_list' %}">Нарушение сервисов</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:work_type_list' %}">Вид работы</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                🤝 Зоны ответственности
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:division_company_list' %}">Подразделения Общества</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:division_us_list' %}">Подразделения УС</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:partner_list' %}">Контрагенты</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="dropdown-submenu">
+                            <a class="dropdown-item dropdown-toggle" href="#"
+                               onclick="event.preventDefault(); event.stopPropagation(); this.parentElement.classList.toggle('show');">
+                                👥 Сотрудники
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:role_list' %}">Роли сотрудников</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:post_user_list' %}">Должности</a></li>
+                                <li><a class="dropdown-item" href="{% url 'app_dictionary:user_dictionary_list' %}">Справочник сотрудников</a></li>
+                            </ul>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <li>
+                            <a class="dropdown-item fw-bold" href="{% url 'app_dictionary:dictionary_tree' %}">
+                                🌳 Дерево справочников
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                
+            </ul>
+        </nav>
+        {% endif %}
+
+        <!-- Основной контент -->
+        {% block content %}{% endblock %}
+
+        <!-- Футер -->
+        <footer>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+                <small class="text-muted">Плановые события на сетях связи &copy; 2026</small>
+                <small class="text-muted">Версия 1.0</small>
+            </div>
+        </footer>
+    </div>
+ 
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/base.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

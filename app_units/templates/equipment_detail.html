@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Карточка оборудования{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">{{ item }}</h1>
+    <div class="d-flex gap-2">
+        {% if item.item_type.code == 'switch' %}
+            <a href="{% url 'app_units:switch_update' item.pk %}" class="btn btn-outline-primary">✎ Редактировать</a>
+            <a href="{% url 'app_units:switch_delete' item.pk %}" class="btn btn-outline-danger">🗑 Удалить</a>
+        {% elif item.item_type.code == 'router' %}
+            <a href="{% url 'app_units:router_update' item.pk %}" class="btn btn-outline-primary">✎ Редактировать</a>
+            <a href="{% url 'app_units:router_delete' item.pk %}" class="btn btn-outline-danger">🗑 Удалить</a>
+        {% endif %}
+        <a href="{% url 'app_units:equipment_move' item.pk %}" class="btn btn-secondary">➜ Переместить</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header">Общие сведения</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Тип</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'item_type' %}" class="field-link">
+                            {{ item.item_type.name }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Модель</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'equipment' %}" class="field-link">
+                            {{ item.equipment.name }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Модификация</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'modification' %}" class="field-link">
+                            {{ item.modification|default:"—" }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Изготовитель</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'manufacturer' %}" class="field-link">
+                            {{ item.manufacturer|default:"—" }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Серийный №</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'serial_number' %}" class="field-link">
+                            {{ item.serial_number }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Инвентарный №</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'inventory_number' %}" class="field-link">
+                            {{ item.inventory_number|default:"—" }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Дата изготовления</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'manufacture_date' %}" class="field-link">
+                            {{ item.manufacture_date_display }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Дата ввода в эксплуатацию</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'commissioning_date' %}" class="field-link">
+                            {{ item.commissioning_date_display }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Тип места установки</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'location_type' %}" class="field-link">
+                            {{ item.location_type.name }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Место установки</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'location_snapshot' %}" class="field-link">
+                            {{ item.location_display }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Зона ответственности</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'responsibility_snapshot' %}" class="field-link">
+                            {{ item.responsibility_display }}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Активен</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'is_active' %}" class="field-link">
+                            {% if item.is_active %}Да{% else %}Нет{% endif %}
+                        </a>
+                    </dd>
+
+                    <dt class="col-sm-5">Примечание</dt>
+                    <dd class="col-sm-7">
+                        <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'comment' %}" class="field-link">
+                            {{ item.comment|default:"—" }}
+                        </a>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Порты</span>
+                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'ports_snapshot' %}"
+                   class="field-link small">история</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for p in item.ports.all %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>
+                            {{ p.port_type.name }}-{{ p.number }}
+                            <a href="{% url 'app_units:field_history' 'equipmentport' p.pk 'is_used' %}"
+                               class="field-link small ms-2" title="История порта">история</a>
+                        </span>
+                        <span>
+                            {% if p.is_used %}
+                                <span class="badge bg-warning">занят</span>
+                            {% else %}
+                                <span class="badge bg-success">свободен</span>
+                            {% endif %}
+                        </span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Портов нет</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Блоки питания</span>
+                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'power_supplies_snapshot' %}"
+                   class="field-link small">история</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for psu in item.power_supplies.all %}
+                    <li class="list-group-item">
+                        БП №{{ psu.slot_number }} — {{ psu.voltage.name }}
+                        <a href="{% url 'app_units:field_history' 'powersupplyunit' psu.pk 'voltage' %}"
+                           class="field-link small ms-2" title="История БП">история</a>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Блоков питания нет</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>История перемещений</span>
+                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'movements_snapshot' %}"
+                   class="field-link small">история</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for m in item.movements.all %}
+                    <li class="list-group-item">
+                        <div><strong>{{ m.moved_at|date:"d.m.Y H:i" }}</strong>
+                            <a href="{% url 'app_units:field_history' 'movementhistory' m.pk 'to_location_type' %}"
+                               class="field-link small ms-2" title="История записи">история</a>
+                        </div>
+                        <div class="small text-muted">
+                            Из: {{ m.from_location_type.name|default:"—" }} → В: {{ m.to_location_type.name }}
+                        </div>
+                        <div class="small">Причина: {{ m.reason }}</div>
+                        <div class="small">Ответственный: {{ m.responsibility_display }}</div>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Перемещений нет</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

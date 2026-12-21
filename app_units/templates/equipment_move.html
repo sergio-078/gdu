@@ -1,0 +1,411 @@
+{% extends 'base.html' %}
+
+{% block title %}Перемещение оборудования{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Перемещение: {{ item }}</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <strong>Текущее место:</strong> {{ item.location_type.name }} — {{ item.location_display }}
+    </div>
+</div>
+
+<form method="post" novalidate id="move-form">
+    {% csrf_token %}
+    <div class="row">
+        <div class="col-md-6">
+
+            {# ============ Новое место установки ============ #}
+            <div class="card mb-3">
+                <div class="card-header">Новое место установки</div>
+                <div class="card-body">
+
+                    {{ form.to_location_type }}
+                    {{ form.to_telecom_box }}
+                    {{ form.to_room }}
+                    {{ form.to_building }}
+                    {{ form.to_area }}
+
+                    {% for e in form.to_location_type.errors %}<div class="invalid-feedback d-block">to_location_type: {{ e }}</div>{% endfor %}
+                    {% for e in form.to_telecom_box.errors %}<div class="invalid-feedback d-block">to_telecom_box: {{ e }}</div>{% endfor %}
+                    {% for e in form.to_room.errors %}<div class="invalid-feedback d-block">to_room: {{ e }}</div>{% endfor %}
+                    {% for e in form.to_building.errors %}<div class="invalid-feedback d-block">to_building: {{ e }}</div>{% endfor %}
+                    {% for e in form.to_area.errors %}<div class="invalid-feedback d-block">to_area: {{ e }}</div>{% endfor %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.location_display.id_for_label }}">{{ form.location_display.label }}</label>
+                        <div class="input-group">
+                            {{ form.location_display }}
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#locationModal">
+                                Указать объект установки
+                            </button>
+                        </div>
+                        {% for e in form.location_display.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.to_note.id_for_label }}">{{ form.to_note.label }}</label>
+                        {{ form.to_note }}
+                        {% for e in form.to_note.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {# ============ Зона ответственности ============ #}
+            <div class="card mb-3">
+                <div class="card-header">Зона ответственности</div>
+                <div class="card-body">
+
+                    {{ form.responsible_division_company }}
+                    {{ form.responsible_division_us }}
+                    {{ form.responsible_partner }}
+
+                    {% for e in form.responsible_division_company.errors %}<div class="invalid-feedback d-block">responsible_division_company: {{ e }}</div>{% endfor %}
+                    {% for e in form.responsible_division_us.errors %}<div class="invalid-feedback d-block">responsible_division_us: {{ e }}</div>{% endfor %}
+                    {% for e in form.responsible_partner.errors %}<div class="invalid-feedback d-block">responsible_partner: {{ e }}</div>{% endfor %}
+
+                    <div class="mb-3 p-2 rounded bg-light border">
+                        <label class="form-label" for="{{ form.responsibility_display.id_for_label }}">{{ form.responsibility_display.label }}</label>
+                        <div class="input-group">
+                            {{ form.responsibility_display }}
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#responsibilityModal">
+                                Указать зону ответственности
+                            </button>
+                        </div>
+                        {% for e in form.responsibility_display.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Основание</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.reason.id_for_label }}">{{ form.reason.label }}</label>
+                        {{ form.reason }}
+                        {% for e in form.reason.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+                        {{ form.comment }}
+                        {% for e in form.comment.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'app_units:equipment_detail' item.pk %}" class="btn btn-secondary">Отмена</a>
+        <button type="submit" class="btn btn-primary">Переместить</button>
+    </div>
+</form>
+
+{# ================= МОДАЛ: место установки ================= #}
+<div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Указать новое место установки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-2" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#loc-tab-tree" type="button" role="tab">
+                            В иерархии
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#loc-tab-free" type="button" role="tab">
+                            Вне иерархии
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="loc-tab-tree" role="tabpanel">
+                        <div id="location-tree" class="units-tree" style="max-height: 50vh;"></div>
+                    </div>
+                    <div class="tab-pane fade" id="loc-tab-free" role="tabpanel">
+                        <div class="mb-2">
+                            <label class="form-label">Тип места установки</label>
+                            <select id="free-location-type" class="form-select">
+                                <option value="">— выберите —</option>
+                                {% for lt in location_types %}
+                                    <option value="{{ lt.pk }}">{{ lt.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-text">
+                            Выберите тип (Склад, Блок-бокс, Кабинет), затем уточните в поле
+                            «Уточнение (куда)».
+                        </div>
+                        <button type="button" class="btn btn-primary mt-2" id="free-location-apply">
+                            Применить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ================= МОДАЛ: зона ответственности ================= #}
+<div class="modal fade" id="responsibilityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Указать зону ответственности</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-2" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-company" type="button" role="tab">
+                            Подразделения Общества
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-us" type="button" role="tab">
+                            Подразделения УС
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-partner" type="button" role="tab">
+                            Контрагенты
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="resp-tab-company" role="tabpanel">
+                        <div class="list-group" id="resp-list-company"></div>
+                    </div>
+                    <div class="tab-pane fade" id="resp-tab-us" role="tabpanel">
+                        <div class="list-group" id="resp-list-us"></div>
+                    </div>
+                    <div class="tab-pane fade" id="resp-tab-partner" role="tabpanel">
+                        <div class="list-group" id="resp-list-partner"></div>
+                    </div>
+                </div>
+                <hr>
+                <button type="button" class="btn btn-outline-secondary" id="resp-clear">
+                    Снять зону ответственности
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    /* ============================================================
+       1. Модал «Место установки»
+       ============================================================ */
+    const locationTreeUrl = "{% url 'app_units:api_location_tree' %}";
+    let locationTreeLoaded = false;
+
+    function renderNode(node) {
+        const li = document.createElement('li');
+        const div = document.createElement('div');
+        div.className = 'node';
+        const hasChildren = node.children && node.children.length > 0;
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'toggle' + (hasChildren ? '' : ' empty');
+        toggle.textContent = '+';
+        div.appendChild(toggle);
+
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = 'node-link';
+        a.textContent = node.name + (node.is_active ? '' : ' (неактивен)');
+        a.addEventListener('click', function (e) {
+            e.preventDefault();
+            applyLocationChoice(node);
+        });
+        div.appendChild(a);
+
+        li.appendChild(div);
+
+        if (hasChildren) {
+            const ul = document.createElement('ul');
+            ul.className = 'children';
+            node.children.forEach(c => ul.appendChild(renderNode(c)));
+            li.appendChild(ul);
+
+            toggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const isOpen = ul.classList.toggle('open');
+                toggle.textContent = isOpen ? '−' : '+';
+            });
+        }
+        return li;
+    }
+
+    function loadLocationTree() {
+        if (locationTreeLoaded) return;
+        fetch(locationTreeUrl + '?active_only=1')
+            .then(r => r.json())
+            .then(tree => {
+                const container = document.getElementById('location-tree');
+                container.innerHTML = '';
+                if (!tree.length) {
+                    container.innerHTML = '<div class="text-muted">Объектов нет</div>';
+                } else {
+                    const ul = document.createElement('ul');
+                    tree.forEach(n => ul.appendChild(renderNode(n)));
+                    container.appendChild(ul);
+                }
+                locationTreeLoaded = true;
+            });
+    }
+
+    const locationModalEl = document.getElementById('locationModal');
+    if (locationModalEl) {
+        locationModalEl.addEventListener('shown.bs.modal', loadLocationTree);
+    }
+
+    function applyLocationChoice(node) {
+        const setField = (name, val) => {
+            const f = document.querySelector('input[name="' + name + '"]');
+            if (f) f.value = val || '';
+        };
+
+        // Очищаем все уровни иерархии
+        setField('to_telecom_box', '');
+        setField('to_room', '');
+        setField('to_building', '');
+        setField('to_area', '');
+
+        // Записываем нужный уровень
+        if (node.type === 'box')           setField('to_telecom_box', node.pk);
+        else if (node.type === 'room')     setField('to_room', node.pk);
+        else if (node.type === 'building') setField('to_building', node.pk);
+        else if (node.type === 'area')     setField('to_area', node.pk);
+
+        // Тип места установки — из узла
+        if (node.location_type_id) {
+            setField('to_location_type', node.location_type_id);
+        }
+
+        // Отображаем полный путь
+        const display = document.querySelector('input[name="location_display"]');
+        if (display) display.value = node.path || node.name;
+
+        const modal = bootstrap.Modal.getInstance(locationModalEl);
+        if (modal) modal.hide();
+    }
+
+    const freeApply = document.getElementById('free-location-apply');
+    if (freeApply) {
+        freeApply.addEventListener('click', function () {
+            const ltId = document.getElementById('free-location-type').value;
+            if (!ltId) return;
+
+            const setField = (name, val) => {
+                const f = document.querySelector('input[name="' + name + '"]');
+                if (f) f.value = val || '';
+            };
+            setField('to_location_type', ltId);
+            setField('to_telecom_box', '');
+            setField('to_room', '');
+            setField('to_building', '');
+            setField('to_area', '');
+
+            const display = document.querySelector('input[name="location_display"]');
+            const note = document.querySelector('input[name="to_note"]');
+            if (display) {
+                display.value = 'Вне иерархии: ' + (note ? note.value : '');
+            }
+            const modal = bootstrap.Modal.getInstance(locationModalEl);
+            if (modal) modal.hide();
+        });
+    }
+
+    /* ============================================================
+       2. Модал «Зона ответственности»
+       ============================================================ */
+    const respUrl = "{% url 'app_units:api_responsibility_options' %}";
+    let respLoaded = false;
+
+    function renderRespList(containerId, items, fieldName) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        if (!items.length) {
+            container.innerHTML = '<div class="text-muted p-2">Нет данных</div>';
+            return;
+        }
+        items.forEach(it => {
+            const a = document.createElement('a');
+            a.href = '#';
+            a.className = 'list-group-item list-group-item-action';
+            a.textContent = it.name;
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                const setField = (name, val) => {
+                    const f = document.querySelector('input[name="' + name + '"]');
+                    if (f) f.value = val || '';
+                };
+                setField('responsible_division_company', '');
+                setField('responsible_division_us', '');
+                setField('responsible_partner', '');
+                setField(fieldName, it.id);
+                const display = document.querySelector('input[name="responsibility_display"]');
+                if (display) display.value = it.name;
+                const modal = bootstrap.Modal.getInstance(respModalEl);
+                if (modal) modal.hide();
+            });
+            container.appendChild(a);
+        });
+    }
+
+    function loadResponsibility() {
+        if (respLoaded) return;
+        fetch(respUrl)
+            .then(r => r.json())
+            .then(data => {
+                renderRespList('resp-list-company', data.division_company, 'responsible_division_company');
+                renderRespList('resp-list-us', data.division_us, 'responsible_division_us');
+                renderRespList('resp-list-partner', data.partner, 'responsible_partner');
+                respLoaded = true;
+            });
+    }
+
+    const respModalEl = document.getElementById('responsibilityModal');
+    if (respModalEl) {
+        respModalEl.addEventListener('shown.bs.modal', loadResponsibility);
+    }
+
+    const respClear = document.getElementById('resp-clear');
+    if (respClear) {
+        respClear.addEventListener('click', function () {
+            ['responsible_division_company', 'responsible_division_us', 'responsible_partner']
+                .forEach(n => {
+                    const f = document.querySelector('input[name="' + n + '"]');
+                    if (f) f.value = '';
+                });
+            const display = document.querySelector('input[name="responsibility_display"]');
+            if (display) display.value = '';
+            const modal = bootstrap.Modal.getInstance(respModalEl);
+            if (modal) modal.hide();
+        });
+    }
+})();
+</script>
+{% endblock %}

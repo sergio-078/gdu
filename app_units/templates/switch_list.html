@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+
+{% block title %}Коммутаторы{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filter-row .form-label { font-size: .8rem; }
+    .switch-table th, .switch-table td { vertical-align: middle; white-space: nowrap; }
+    .switch-table th { font-size: .85rem; }
+    .switch-table td { font-size: .9rem; }
+    .switch-table .col-actions { width: 1%; }
+    .col-hidden { display: none !important; }
+    .col-picker { max-height: 240px; overflow-y: auto; columns: 2; column-gap: 1rem; }
+    .col-picker .form-check { break-inside: avoid; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">🖥 Коммутаторы</h1>
+    <div class="d-flex align-items-center gap-2">
+        <span class="text-muted small">Всего: {{ total }}</span>
+        <a href="{% url 'app_units:switch_create' %}" class="btn btn-sm btn-primary">
+            ＋ Добавить
+        </a>
+        <button type="submit" form="switch-filter-form" name="export" value="1"
+                class="btn btn-sm btn-success">
+            📥 Выгрузить в Excel
+        </button>
+    </div>
+</div>
+
+{# ===================== ФИЛЬТРЫ (свёрнуты по умолчанию) ===================== #}
+<form method="get" class="card mb-3" id="switch-filter-form">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Фильтры</span>
+        <button class="btn btn-sm btn-outline-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#filtersCollapse"
+                aria-expanded="false" aria-controls="filtersCollapse">
+            Показать фильтры
+        </button>
+    </div>
+    <div class="collapse" id="filtersCollapse">
+        <div class="card-body py-3">
+
+            <div class="row g-2 filter-row">
+                <div class="col-md-3">
+                    <label class="form-label text-muted mb-1">Производитель</label>
+                    <select name="manufacturer" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for id, name in manufacturer_choices %}
+                            <option value="{{ id }}" {% if selected.manufacturer == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted mb-1">Зона ответственности: Подразделение Общества</label>
+                    <select name="responsible_division_company" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for id, name in division_company_choices %}
+                            <option value="{{ id }}" {% if selected.responsible_division_company == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted mb-1">Зона ответственности: Подразделение УС</label>
+                    <select name="responsible_division_us" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for id, name in division_us_choices %}
+                            <option value="{{ id }}" {% if selected.responsible_division_us == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted mb-1">Зона ответственности: Контрагент</label>
+                    <select name="responsible_partner" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for id, name in partner_choices %}
+                            <option value="{{ id }}" {% if selected.responsible_partner == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-2 filter-row mt-2">
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Субъект территории</label>
+                    <select name="subject" id="id_subject" data-level="subject"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in subject_choices %}
+                            <option value="{{ id }}" {% if selected.subject == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Регион территории</label>
+                    <select name="region" id="id_region" data-level="region" data-parent="subject"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in region_choices %}
+                            <option value="{{ id }}" {% if selected.region == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Территория</label>
+                    <select name="territory" id="id_territory" data-level="territory" data-parent="region"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in territory_choices %}
+                            <option value="{{ id }}" {% if selected.territory == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Площадка</label>
+                    <select name="area" id="id_area" data-level="area" data-parent="territory"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in area_choices %}
+                            <option value="{{ id }}" {% if selected.area == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Здание</label>
+                    <select name="building" id="id_building" data-level="building" data-parent="area"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in building_choices %}
+                            <option value="{{ id }}" {% if selected.building == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">Помещение</label>
+                    <select name="room" id="id_room" data-level="room" data-parent="building"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in room_choices %}
+                            <option value="{{ id }}" {% if selected.room == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted mb-1">ТК-шкаф</label>
+                    <select name="box" id="id_box" data-level="box" data-parent="room"
+                            class="form-select form-select-sm place-select"
+                            data-url="{% url 'app_units:api_place_options' %}">
+                        <option value="">— все —</option>
+                        {% for id, name in box_choices %}
+                            <option value="{{ id }}" {% if selected.box == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="active_only" value="1"
+                           id="active_only" {% if selected.active_only == '1' %}checked{% endif %}
+                           onchange="this.form.submit()">
+                    <label class="form-check-label small" for="active_only">Только активные</label>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'app_units:switch_list' %}" class="btn btn-sm btn-outline-secondary">✕ Сбросить</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+{# ===================== ПЕРЕКЛЮЧАТЕЛЬ КОЛОНОК ===================== #}
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Колонки</span>
+        <button class="btn btn-sm btn-outline-secondary" type="button"
+                data-bs-toggle="collapse" data-bs-target="#columnsPicker">
+            Настроить
+        </button>
+    </div>
+    <div class="collapse" id="columnsPicker">
+        <div class="card-body">
+            <div class="col-picker" id="columns-picker">
+                {% for key, label in column_defs %}
+                    <div class="form-check">
+                        <input class="form-check-input col-toggle" type="checkbox"
+                               id="col_toggle_{{ key }}" data-col="{{ key }}" checked>
+                        <label class="form-check-label small" for="col_toggle_{{ key }}">{{ label }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-text mt-2">
+                Скрытые колонки не отображаются в таблице; настройки сохраняются в браузере.
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ===================== ТАБЛИЦА ===================== #}
+{% if items %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover switch-table" id="switch-table">
+        <thead>
+            <tr>
+                {% for key, label in column_defs %}
+                    <th data-col="{{ key }}" class="col-{{ key }}">{{ label }}</th>
+                {% endfor %}
+                <th class="col-actions"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    {% for key, label in column_defs %}
+                        <td data-col="{{ key }}" class="col-{{ key }}">
+                            {% if key == 'name' %}
+                                <a href="{% url 'app_units:equipment_detail' item.pk %}">
+                                    {{ item.equipment.name }}{% if item.modification %} — {{ item.modification.name }}{% endif %}
+                                </a>
+                            {% elif key == 'serial_number' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'serial_number' %}" class="field-link">
+                                    {{ item.serial_number }}
+                                </a>
+                            {% elif key == 'inventory_number' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'inventory_number' %}" class="field-link">
+                                    {{ item.inventory_number|default:"—" }}
+                                </a>
+                            {% elif key == 'manufacturer' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'manufacturer' %}" class="field-link">
+                                    {{ item.manufacturer|default:"—" }}
+                                </a>
+                            {% elif key == 'item_type' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'item_type' %}" class="field-link">
+                                    {{ item.item_type.name }}
+                                </a>
+                            {% elif key == 'location_type' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'location_type' %}" class="field-link">
+                                    {{ item.location_type.name }}
+                                </a>
+                            {% elif key == 'location_display' %}
+                                {{ item.location_display }}
+                            {% elif key == 'responsibility' %}
+                                {{ item.responsibility_display }}
+                            {% elif key == 'manufacture_date' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'manufacture_date' %}" class="field-link">
+                                    {{ item.manufacture_date_display }}
+                                </a>
+                            {% elif key == 'commissioning_date' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'commissioning_date' %}" class="field-link">
+                                    {{ item.commissioning_date_display }}
+                                </a>
+                            {% elif key == 'is_active' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'is_active' %}" class="field-link">
+                                    {% if item.is_active %}Да{% else %}Нет{% endif %}
+                                </a>
+                            {% elif key == 'comment' %}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'comment' %}" class="field-link">
+                                    {{ item.comment|default:"—"|truncatechars:80 }}
+                                </a>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                    <td class="col-actions text-nowrap">
+                        <a href="{% url 'app_units:equipment_detail' item.pk %}"
+                           class="btn btn-sm btn-outline-primary" title="Карточка">👁</a>
+                        <a href="{% url 'app_units:switch_update' item.pk %}"
+                           class="btn btn-sm btn-outline-primary" title="Редактировать">✎</a>
+                        <a href="{% url 'app_units:equipment_move' item.pk %}"
+                           class="btn btn-sm btn-outline-secondary" title="Переместить">➜</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{# ===================== ПАГИНАЦИЯ ===================== #}
+{% if page_obj.has_other_pages %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">&laquo;</a>
+            </li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">&raquo;</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+    <div class="alert alert-info">Коммутаторов не найдено.</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    /* ============================================================
+       1. Каскадные селекты места установки
+       ============================================================ */
+    const selects = Array.from(document.querySelectorAll('select.place-select'));
+    if (selects.length) {
+        const byLevel = {};
+        selects.forEach(function (s) { byLevel[s.dataset.level] = s; });
+
+        const ORDER = ['subject', 'region', 'territory', 'area', 'building', 'room', 'box'];
+
+        function clearSelect(sel) {
+            sel.innerHTML = '<option value="">— все —</option>';
+        }
+
+        function fillSelect(sel, items) {
+            clearSelect(sel);
+            items.forEach(function (it) {
+                const opt = document.createElement('option');
+                opt.value = it.id;
+                opt.textContent = it.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        function loadChildren(level, parentId) {
+            const sel = byLevel[level];
+            if (!sel) return;
+            const url = sel.dataset.url + '?level=' + encodeURIComponent(level)
+                      + (parentId ? '&parent=' + encodeURIComponent(parentId) : '');
+            fetch(url)
+                .then(r => r.json())
+                .then(items => fillSelect(sel, items))
+                .catch(() => clearSelect(sel));
+        }
+
+        function resetBelow(level) {
+            const idx = ORDER.indexOf(level);
+            if (idx < 0) return;
+            ORDER.slice(idx + 1).forEach(function (lvl) {
+                const sel = byLevel[lvl];
+                if (sel) clearSelect(sel);
+            });
+        }
+
+        selects.forEach(function (sel) {
+            sel.addEventListener('change', function () {
+                const level = sel.dataset.level;
+                const value = sel.value;
+
+                resetBelow(level);
+
+                if (!value) return;
+
+                const childSel = selects.find(function (s) {
+                    return s.dataset.parent === level;
+                });
+                if (!childSel) return;
+
+                loadChildren(childSel.dataset.level, value);
+            });
+        });
+
+        ORDER.forEach(function (level, idx) {
+            const sel = byLevel[level];
+            if (!sel || !sel.value) return;
+            const child = ORDER[idx + 1];
+            if (child && byLevel[child]) {
+                loadChildren(child, sel.value);
+            }
+        });
+    }
+
+    /* ============================================================
+       2. Скрытие / показ колонок таблицы (localStorage)
+       ============================================================ */
+    const STORAGE_KEY = 'switchListHiddenCols';
+    const table = document.getElementById('switch-table');
+    if (!table) return;
+
+    const allCols = Array.from(table.querySelectorAll('thead th[data-col]')).map(th => th.dataset.col);
+
+    function getHidden() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return new Set(raw ? JSON.parse(raw) : []);
+        } catch (e) { return new Set(); }
+    }
+
+    function saveHidden(set) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+    }
+
+    function applyHidden(hiddenSet) {
+        allCols.forEach(function (col) {
+            const isHidden = hiddenSet.has(col);
+            table.querySelectorAll('[data-col="' + col + '"]').forEach(function (el) {
+                el.classList.toggle('col-hidden', isHidden);
+            });
+            const chk = document.querySelector('.col-toggle[data-col="' + col + '"]');
+            if (chk) chk.checked = !isHidden;
+        });
+    }
+
+    let hidden = getHidden();
+    applyHidden(hidden);
+
+    document.querySelectorAll('.col-toggle').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+            const col = chk.dataset.col;
+            if (chk.checked) hidden.delete(col); else hidden.add(col);
+            applyHidden(hidden);
+            saveHidden(hidden);
+        });
+    });
+})();
+</script>
+{% endblock %}

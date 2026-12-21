@@ -1,0 +1,421 @@
+{% extends 'base.html' %}
+
+{% block title %}Поиск{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-conditions .condition-row {
+        border: 1px solid #dee2e6;
+        border-radius: .375rem;
+        padding: .5rem;
+        margin-bottom: .5rem;
+        background: #f8f9fa;
+    }
+    .search-columns {
+        max-height: 240px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: .375rem;
+        padding: .5rem .75rem;
+        background: #fff;
+        columns: 2;
+        column-gap: 1.5rem;
+    }
+    .search-columns .form-check {
+        break-inside: avoid;
+        margin-bottom: .25rem;
+    }
+    .search-result-table th {
+        white-space: nowrap;
+    }
+    .search-result-table td {
+        vertical-align: middle;
+        word-break: break-word;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">🔍 Поиск по проекту</h1>
+
+{# ===================== ВЫБОР РАЗДЕЛА ===================== #}
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label" for="{{ entity_choice_form.entity.id_for_label }}">
+                    {{ entity_choice_form.entity.label }}
+                </label>
+                {{ entity_choice_form.entity }}
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Выбрать</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if entity %}
+    {# ===================== ФОРМА ПОИСКА ===================== #}
+    <form method="post" id="search-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="entity" value="{{ entity.key }}">
+
+        {% for e in form.non_field_errors %}
+            <div class="alert alert-danger">{{ e }}</div>
+        {% endfor %}
+
+        <div class="row">
+            {# ---------- КОЛОНКИ РЕЗУЛЬТАТА ---------- #}
+            <div class="col-md-5">
+                <div class="card mb-3">
+                    <div class="card-header">Колонки результата</div>
+                    <div class="card-body">
+                        {% if form.columns.errors %}
+                            <div class="alert alert-danger">{{ form.columns.errors }}</div>
+                        {% endif %}
+                        <div class="search-columns">
+                            {% for value, label in form.columns.field.choices %}
+                                <div class="form-check">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="{{ form.columns.html_name }}"
+                                           id="id_columns_{{ forloop.counter0 }}"
+                                           value="{{ value }}"
+                                           {% if value in selected_columns %}checked{% endif %}>
+                                    <label class="form-check-label small"
+                                           for="id_columns_{{ forloop.counter0 }}">
+                                        {{ label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text mt-2">
+                            Отметьте поля, которые нужно показать в таблице результата.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# ---------- УСЛОВИЯ ---------- #}
+            <div class="col-md-7">
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Условия поиска</span>
+                        <button type="button" class="btn btn-sm btn-primary" id="add-condition">
+                            ＋ Условие
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {{ formset.management_form }}
+
+                        <div id="conditions-container" class="search-conditions">
+                            {% for f in formset %}
+                                <div class="condition-row">
+                                    {{ f.id }}
+                                    <div class="d-none">{{ f.DELETE }}</div>
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-4">
+                                            <label class="form-label small text-muted mb-1">Поле</label>
+                                            {{ f.field }}
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small text-muted mb-1">Оператор</label>
+                                            {{ f.operator }}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small text-muted mb-1">Значение</label>
+                                            {{ f.value }}
+                                        </div>
+                                        <div class="col-md-1 text-end">
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger remove-condition"
+                                                    title="Удалить">✕</button>
+                                        </div>
+                                    </div>
+                                    {% if f.errors %}
+                                        {% for field_name, errors in f.errors.items %}
+                                            {% for e in errors %}
+                                                <div class="text-danger small">{{ field_name }}: {{ e }}</div>
+                                            {% endfor %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        {% for e in formset.non_form_errors %}
+                            <div class="alert alert-danger">{{ e }}</div>
+                        {% endfor %}
+
+                        <div class="form-text">
+                            Условия объединяются по «И» (AND). Пустое условие игнорируется.
+                        </div>
+
+                        {# шаблон для добавления новой строки #}
+                        <template id="condition-empty-form">
+                            <div class="condition-row">
+                                {{ formset.empty_form.id }}
+                                <div class="d-none">{{ formset.empty_form.DELETE }}</div>
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-md-4">
+                                        <label class="form-label small text-muted mb-1">Поле</label>
+                                        {{ formset.empty_form.field }}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label small text-muted mb-1">Оператор</label>
+                                        {{ formset.empty_form.operator }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small text-muted mb-1">Значение</label>
+                                        {{ formset.empty_form.value }}
+                                    </div>
+                                    <div class="col-md-1 text-end">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger remove-condition"
+                                                title="Удалить">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mb-3">
+            <a href="{% url 'app_search:search' %}" class="btn btn-secondary">Сбросить</a>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">🔍 Найти</button>
+                <button type="submit" name="export" value="1" class="btn btn-success">
+                    📥 Выгрузить в Excel
+                </button>
+            </div>
+        </div>
+    </form>
+
+    {# ===================== РЕЗУЛЬТАТ ===================== #}
+    {% if results %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Результат: {{ results.total }} записей</span>
+            </div>
+            <div class="card-body p-0">
+                {% if results.columns and results.rows %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover mb-0 search-result-table">
+                            <thead>
+                                <tr>
+                                    {% for field in results.columns %}
+                                        <th>{{ field.label }}</th>
+                                    {% endfor %}
+                                    <th style="width: 80px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in results.rows %}
+                                    <tr>
+                                        {% for cell in row.cells %}
+                                            <td>{{ cell }}</td>
+                                        {% endfor %}
+                                        <td class="text-nowrap">
+                                            {% if entity.key == 'equipment' %}
+                                                <a href="{% url 'app_units:equipment_detail' row.obj.pk %}"
+                                                   class="btn btn-sm btn-outline-primary"
+                                                   title="Карточка">👁</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-3 text-muted">
+                        {% if not results.columns %}
+                            Не выбраны колонки результата. Отметьте хотя бы одно поле.
+                        {% else %}
+                            Ничего не найдено.
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if results.paginator.num_pages > 1 %}
+                <div class="card-footer">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if results.page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?entity={{ entity.key }}&page={{ results.page_obj.previous_page_number }}">
+                                        &laquo;
+                                    </a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    {{ results.page_obj.number }} / {{ results.paginator.num_pages }}
+                                </span>
+                            </li>
+                            {% if results.page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?entity={{ entity.key }}&page={{ results.page_obj.next_page_number }}">
+                                        &raquo;
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    /* ---------- Добавление / удаление условий ---------- */
+    const addBtn = document.getElementById('add-condition');
+    const container = document.getElementById('conditions-container');
+    const templateEl = document.getElementById('condition-empty-form');
+    if (!addBtn || !container || !templateEl) return;
+
+    const totalInput = document.querySelector(
+        'input[name="{{ formset.prefix }}-TOTAL_FORMS"]'
+    );
+
+    function reindexConditions() {
+        const rows = container.querySelectorAll('.condition-row');
+        let idx = 0;
+        rows.forEach(function (row) {
+            if (row.style.display === 'none') return;
+            row.querySelectorAll('input, select, textarea').forEach(function (el) {
+                if (el.name) {
+                    el.name = el.name.replace(/conditions-\d+-/, 'conditions-' + idx + '-');
+                }
+                if (el.id) {
+                    el.id = el.id.replace(/conditions-\d+-/, 'conditions-' + idx + '-');
+                }
+            });
+            idx++;
+        });
+        if (totalInput) totalInput.value = idx;
+    }
+
+    addBtn.addEventListener('click', function () {
+        const idx = parseInt(totalInput ? totalInput.value : 0, 10);
+        const html = templateEl.innerHTML.replace(/__prefix__/g, String(idx));
+        container.insertAdjacentHTML('beforeend', html);
+        if (totalInput) totalInput.value = idx + 1;
+    });
+
+    container.addEventListener('click', function (e) {
+        const btn = e.target.closest('.remove-condition');
+        if (!btn) return;
+        e.preventDefault();
+        const row = btn.closest('.condition-row');
+        if (!row) return;
+
+        const del = row.querySelector('input[name$="-DELETE"]');
+        if (del) {
+            del.checked = true;
+            row.style.display = 'none';
+        } else {
+            row.remove();
+        }
+        reindexConditions();
+    });
+
+    /* ---------- AJAX-перерисовка operator/value при смене field ---------- */
+    const fieldMetaUrl = "{% url 'app_search:api_field_meta' %}";
+    const entityKey = "{{ entity.key }}";
+
+    function renderSelect(selectEl, items, placeholder) {
+        selectEl.innerHTML = '';
+        const opt0 = document.createElement('option');
+        opt0.value = '';
+        opt0.textContent = placeholder;
+        selectEl.appendChild(opt0);
+        items.forEach(function (it) {
+            const opt = document.createElement('option');
+            opt.value = it.value;
+            opt.textContent = it.label;
+            selectEl.appendChild(opt);
+        });
+    }
+
+    function renderValueInput(row, widget, choices) {
+        const valueEl = row.querySelector('select[name$="-value"], input[name$="-value"]');
+        if (!valueEl) return;
+        const name = valueEl.name;
+        const id = valueEl.id;
+
+        let newEl;
+        if (widget === 'select') {
+            newEl = document.createElement('select');
+            newEl.className = 'form-select form-select-sm';
+            renderSelect(newEl, choices || [], '— значение —');
+        } else if (widget === 'date') {
+            newEl = document.createElement('input');
+            newEl.type = 'date';
+            newEl.className = 'form-control form-control-sm';
+        } else if (widget === 'number') {
+            newEl = document.createElement('input');
+            newEl.type = 'number';
+            newEl.className = 'form-control form-control-sm';
+        } else {
+            newEl = document.createElement('input');
+            newEl.type = 'text';
+            newEl.className = 'form-control form-control-sm';
+        }
+        newEl.name = name;
+        newEl.id = id;
+        valueEl.replaceWith(newEl);
+    }
+
+        container.addEventListener('change', function (e) {
+        // --- 1) смена поля: перерисовать operator + value ---
+        const fieldSelect = e.target.closest('select[name$="-field"]');
+        if (fieldSelect) {
+            const row = fieldSelect.closest('.condition-row');
+            if (!row) return;
+            const fieldName = fieldSelect.value;
+            if (!fieldName) return;
+
+            fetch(fieldMetaUrl + '?entity=' + encodeURIComponent(entityKey)
+                  + '&field=' + encodeURIComponent(fieldName))
+                .then(r => r.json())
+                .then(meta => {
+                    const opSelect = row.querySelector('select[name$="-operator"]');
+                    if (opSelect) {
+                        renderSelect(opSelect, meta.operators || [], '— оператор —');
+                    }
+                    renderValueInput(row, meta.widget, meta.choices || []);
+                });
+            return;
+        }
+
+        // --- 2) смена оператора: перерисовать value (с учётом operator) ---
+        const opSelect = e.target.closest('select[name$="-operator"]');
+        if (opSelect) {
+            const row = opSelect.closest('.condition-row');
+            if (!row) return;
+            const fieldSelect = row.querySelector('select[name$="-field"]');
+            if (!fieldSelect || !fieldSelect.value) return;
+
+            fetch(fieldMetaUrl + '?entity=' + encodeURIComponent(entityKey)
+                  + '&field=' + encodeURIComponent(fieldSelect.value)
+                  + '&operator=' + encodeURIComponent(opSelect.value))
+                .then(r => r.json())
+                .then(meta => {
+                    renderValueInput(row, meta.widget, meta.choices || []);
+                });
+        }
+    });
+})();
+</script>
+{% endblock %}

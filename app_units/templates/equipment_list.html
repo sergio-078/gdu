@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Оборудование{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Оборудование</h1>
+    <div class="d-flex gap-2">
+        {% if switch_available %}
+            <a href="{% url 'app_units:switch_create' %}" class="btn btn-primary">＋ Коммутатор</a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body py-2 d-flex gap-3 flex-wrap align-items-end">
+        <div>
+            <label class="form-label small text-muted mb-1">Тип</label>
+            <select name="type_code" class="form-select" onchange="this.form.submit()">
+                <option value="">— все —</option>
+                {% for code, name in type_choices %}
+                    <option value="{{ code }}" {% if code == selected_type_code %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-check ms-auto">
+            <input class="form-check-input" type="checkbox" name="active_only" value="1"
+                   id="active_only" {% if active_only %}checked{% endif %}
+                   onchange="this.form.submit()">
+            <label class="form-check-label small" for="active_only">Только активные</label>
+        </div>
+        <a href="{% url 'app_units:equipment_list' %}" class="btn btn-outline-secondary">✕ Сбросить</a>
+    </div>
+</form>
+
+<table class="table table-striped table-hover">
+    <thead>
+        <tr>
+            <th>Тип</th>
+            <th>Модель</th>
+            <th>Серийный №</th>
+            <th>Инв. №</th>
+            <th>Место установки</th>
+            <th>Ответственность</th>
+            <th>Активен</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ item.item_type.name }}</td>
+            <td>{{ item.equipment.name }}</td>
+            <td><a href="{% url 'app_units:equipment_detail' item.pk %}">{{ item.serial_number }}</a></td>
+            <td>{{ item.inventory_number|default:"—" }}</td>
+            <td>{{ item.location_display }}</td>
+            <td>{{ item.responsibility_display }}</td>
+            <td>
+                {% if item.is_active %}
+                    <span class="badge bg-success">Да</span>
+                {% else %}
+                    <span class="badge bg-secondary">Нет</span>
+                {% endif %}
+            </td>
+            <td class="text-nowrap">
+                <a href="{% url 'app_units:equipment_detail' item.pk %}"
+                   class="btn btn-sm btn-outline-primary" title="Просмотр">👁</a>
+                <a href="{% url 'app_units:equipment_move' item.pk %}"
+                   class="btn btn-sm btn-outline-secondary" title="Переместить">➜</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Оборудования нет</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_type_code %}&type_code={{ selected_type_code }}{% endif %}{% if active_only %}&active_only=1{% endif %}">&laquo;</a>
+            </li>
+        {% endif %}
+        <li class="page-item active">
+            <span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_type_code %}&type_code={{ selected_type_code }}{% endif %}{% if active_only %}&active_only=1{% endif %}">&raquo;</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

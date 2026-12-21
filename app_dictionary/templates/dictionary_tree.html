@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Дерево справочников{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="bi bi-diagram-3"></i> Дерево справочников</h1>
+            <a href="?{% if active_only %}{% else %}active_only=1{% endif %}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-funnel"></i>
+                {% if active_only %}Показать все{% else %}Только активные{% endif %}
+            </a>
+        </div>
+
+        <!-- ==================== УРОВЕНЬ 1: СУБЪЕКТЫ ==================== -->
+        <div class="accordion" id="accordion-subjects">
+            {% for subject in subjects %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#subj-{{ subject.pk }}">
+                        <i class="bi bi-globe2 me-2 text-primary"></i>
+                        <strong>{{ subject.name }}</strong>
+                        {% if not subject.is_active %}
+                            <span class="badge bg-secondary ms-2">неактивен</span>
+                        {% endif %}
+                    </button>
+                </h2>
+                <div id="subj-{{ subject.pk }}" class="accordion-collapse collapse"
+                     data-bs-parent="#accordion-subjects">
+                    <div class="accordion-body p-2">
+
+                        <!-- ============ УРОВЕНЬ 2: РЕГИОНЫ ============ -->
+                        <div class="accordion accordion-flush" id="accordion-regions-{{ subject.pk }}">
+                            {% for region in subject.regions.all %}
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#reg-{{ region.pk }}">
+                                        <i class="bi bi-geo-alt me-2 text-success"></i>
+                                        {{ region.name }}
+                                        {% if not region.is_active %}
+                                            <span class="badge bg-secondary ms-2">неактивен</span>
+                                        {% endif %}
+                                    </button>
+                                </h2>
+                                <div id="reg-{{ region.pk }}" class="accordion-collapse collapse"
+                                     data-bs-parent="#accordion-regions-{{ subject.pk }}">
+                                    <div class="accordion-body p-2">
+
+                                        <!-- ====== УРОВЕНЬ 3: ТЕРРИТОРИИ ====== -->
+                                        <div class="accordion accordion-flush" id="accordion-terr-{{ region.pk }}">
+                                            {% for territory in region.territories.all %}
+                                            <div class="accordion-item">
+                                                <h2 class="accordion-header">
+                                                    <button class="accordion-button collapsed" type="button"
+                                                            data-bs-toggle="collapse"
+                                                            data-bs-target="#terr-{{ territory.pk }}">
+                                                        <i class="bi bi-map me-2 text-warning"></i>
+                                                        {{ territory.name }}
+                                                    </button>
+                                                </h2>
+                                                <div id="terr-{{ territory.pk }}" class="accordion-collapse collapse"
+                                                     data-bs-parent="#accordion-terr-{{ region.pk }}">
+                                                    <div class="accordion-body p-2">
+
+                                                        <!-- == УРОВЕНЬ 4: ПЛОЩАДКИ == -->
+                                                        <div class="accordion accordion-flush" id="accordion-area-{{ territory.pk }}">
+                                                            {% for area in territory.areas.all %}
+                                                            <div class="accordion-item">
+                                                                <h2 class="accordion-header">
+                                                                    <button class="accordion-button collapsed" type="button"
+                                                                            data-bs-toggle="collapse"
+                                                                            data-bs-target="#area-{{ area.pk }}">
+                                                                        <i class="bi bi-building-gear me-2 text-info"></i>
+                                                                        {{ area.name }}
+                                                                    </button>
+                                                                </h2>
+                                                                <div id="area-{{ area.pk }}" class="accordion-collapse collapse"
+                                                                     data-bs-parent="#accordion-area-{{ territory.pk }}">
+                                                                    <div class="accordion-body p-2">
+
+                                                                        <!-- == УРОВЕНЬ 5: ЗДАНИЯ == -->
+                                                                        <div class="accordion accordion-flush" id="accordion-bld-{{ area.pk }}">
+                                                                            {% for building in area.buildings.all %}
+                                                                            <div class="accordion-item">
+                                                                                <h2 class="accordion-header">
+                                                                                    <button class="accordion-button collapsed" type="button"
+                                                                                            data-bs-toggle="collapse"
+                                                                                            data-bs-target="#bld-{{ building.pk }}">
+                                                                                        <i class="bi bi-building me-2 text-secondary"></i>
+                                                                                        {{ building.name }}
+                                                                                    </button>
+                                                                                </h2>
+                                                                                <div id="bld-{{ building.pk }}" class="accordion-collapse collapse"
+                                                                                     data-bs-parent="#accordion-bld-{{ area.pk }}">
+                                                                                    <div class="accordion-body p-2">
+
+                                                                                        <!-- == УРОВЕНЬ 6: ПОМЕЩЕНИЯ == -->
+                                                                                        <div class="accordion accordion-flush" id="accordion-room-{{ building.pk }}">
+                                                                                            {% for room in building.rooms.all %}
+                                                                                            <div class="accordion-item">
+                                                                                                <h2 class="accordion-header">
+                                                                                                    <button class="accordion-button collapsed" type="button"
+                                                                                                            data-bs-toggle="collapse"
+                                                                                                            data-bs-target="#room-{{ room.pk }}">
+                                                                                                        <i class="bi bi-door-open me-2 text-dark"></i>
+                                                                                                        {{ room.name }}
+                                                                                                    </button>
+                                                                                                </h2>
+                                                                                                <div id="room-{{ room.pk }}" class="accordion-collapse collapse"
+                                                                                                     data-bs-parent="#accordion-room-{{ building.pk }}">
+                                                                                                    <div class="accordion-body p-2">
+
+                                                                                                        <!-- == УРОВЕНЬ 7: ТК-ШКАФЫ == -->
+                                                                                                        <ul class="list-group list-group-flush">
+                                                                                                            {% for box in room.telecom_boxs.all %}
+                                                                                                            <li class="list-group-item d-flex justify-content-between align-items-center py-1">
+                                                                                                                <span>
+                                                                                                                    <i class="bi bi-hdd-rack me-2 text-primary"></i>
+                                                                                                                    <strong>{{ box.name }}</strong>
+                                                                                                                    {% if not box.is_active %}
+                                                                                                                        <span class="badge bg-secondary ms-2">неактивен</span>
+                                                                                                                    {% endif %}
+                                                                                                                </span>
+                                                                                                                <span class="text-nowrap">
+                                                                                                                    <a href="{% url 'app_dictionary:telecom_box_update' box.pk %}"
+                                                                                                                       class="btn btn-sm btn-outline-primary">
+                                                                                                                        <i class="bi bi-pencil"></i>
+                                                                                                                    </a>
+                                                                                                                    <a href="{% url 'app_dictionary:telecom_box_delete' box.pk %}"
+                                                                                                                       class="btn btn-sm btn-outline-danger"
+                                                                                                                       onclick="return confirm('Удалить запись?')">
+                                                                                                                        <i class="bi bi-trash"></i>
+                                                                                                                    </a>
+                                                                                                                </span>
+                                                                                                            </li>
+                                                                                                            {% empty %}
+                                                                                                            <li class="list-group-item text-muted">Шкафов нет</li>
+                                                                                                            {% endfor %}
+                                                                                                        </ul>
+
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            {% empty %}
+                                                                                            <div class="text-muted p-2">Помещений нет</div>
+                                                                                            {% endfor %}
+                                                                                        </div>
+
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                            {% empty %}
+                                                                            <div class="text-muted p-2">Зданий нет</div>
+                                                                            {% endfor %}
+                                                                        </div>
+
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            {% empty %}
+                                                            <div class="text-muted p-2">Площадок нет</div>
+                                                            {% endfor %}
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% empty %}
+                                            <div class="text-muted p-2">Территорий нет</div>
+                                            {% endfor %}
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-muted p-2">Регионов нет</div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="alert alert-info">Субъектов пока нет</div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

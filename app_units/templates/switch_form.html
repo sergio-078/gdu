@@ -1,0 +1,677 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Редактирование коммутатора{% else %}Новый коммутатор{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">
+    {% if object %}Редактирование: {{ object }}{% else %}Новый коммутатор{% endif %}
+</h1>
+
+<form method="post" novalidate id="switch-form">
+    {% csrf_token %}
+    <div class="row">
+        <div class="col-md-6">
+
+            {# ============ Общие сведения ============ #}
+            <div class="card mb-3">
+                <div class="card-header">Общие сведения</div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.equipment.id_for_label }}">{{ form.equipment.label }}</label>
+                        {{ form.equipment }}
+                        {% for e in form.equipment.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.modification.id_for_label }}">{{ form.modification.label }}</label>
+                        {{ form.modification }}
+                        {% for e in form.modification.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.inventory_number.id_for_label }}">{{ form.inventory_number.label }}</label>
+                        {{ form.inventory_number }}
+                        {% for e in form.inventory_number.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.serial_number.id_for_label }}">{{ form.serial_number.label }}</label>
+                        {{ form.serial_number }}
+                        {% for e in form.serial_number.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.manufacture_date.id_for_label }}">{{ form.manufacture_date.label }}</label>
+                        {{ form.manufacture_date }}
+                        {% for e in form.manufacture_date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.commissioning_date.id_for_label }}">{{ form.commissioning_date.label }}</label>
+                        {{ form.commissioning_date }}
+                        {% for e in form.commissioning_date.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    {{ form.location_type }}
+                    {{ form.telecom_box }}
+                    {{ form.room }}
+                    {{ form.building }}
+                    {{ form.area }}
+
+                    {% for e in form.location_type.errors %}<div class="invalid-feedback d-block">location_type: {{ e }}</div>{% endfor %}
+                    {% for e in form.telecom_box.errors %}<div class="invalid-feedback d-block">telecom_box: {{ e }}</div>{% endfor %}
+                    {% for e in form.room.errors %}<div class="invalid-feedback d-block">room: {{ e }}</div>{% endfor %}
+                    {% for e in form.building.errors %}<div class="invalid-feedback d-block">building: {{ e }}</div>{% endfor %}
+                    {% for e in form.area.errors %}<div class="invalid-feedback d-block">area: {{ e }}</div>{% endfor %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.location_display.id_for_label }}">{{ form.location_display.label }}</label>
+                        <div class="input-group">
+                            {{ form.location_display }}
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#locationModal">
+                                Указать объект установки
+                            </button>
+                        </div>
+                        {% for e in form.location_display.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.location_note.id_for_label }}">{{ form.location_note.label }}</label>
+                        {{ form.location_note }}
+                        <div class="form-text">{{ form.location_note.help_text }}</div>
+                        {% for e in form.location_note.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    {{ form.responsible_division_company }}
+                    {{ form.responsible_division_us }}
+                    {{ form.responsible_partner }}
+
+                    {% for e in form.responsible_division_company.errors %}<div class="invalid-feedback d-block">responsible_division_company: {{ e }}</div>{% endfor %}
+                    {% for e in form.responsible_division_us.errors %}<div class="invalid-feedback d-block">responsible_division_us: {{ e }}</div>{% endfor %}
+                    {% for e in form.responsible_partner.errors %}<div class="invalid-feedback d-block">responsible_partner: {{ e }}</div>{% endfor %}
+
+
+                    <div class="mb-3 p-2 rounded bg-light border">
+                        <label class="form-label" for="{{ form.responsibility_display.id_for_label }}">{{ form.responsibility_display.label }}</label>
+                        <div class="input-group">
+                            {{ form.responsibility_display }}
+                            <button type="button" class="btn btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#responsibilityModal">
+                                Указать зону ответственности
+                            </button>
+                        </div>
+                        {% for e in form.responsibility_display.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+                        {{ form.comment }}
+                        {% for e in form.comment.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {# ============ Порты и БП ============ #}
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Порты</span>
+                    <button type="button" class="btn btn-sm btn-primary" id="add-port-row">＋ Добавить порт</button>
+                </div>
+                <div class="card-body">
+                    {{ ports_formset.management_form }}
+                    <div id="ports-formset-rows">
+                    {% for f in ports_formset %}
+                        <div class="border rounded p-2 mb-2 port-row">
+                            {{ f.id }}
+                            <div class="row g-2 align-items-center">
+                                <div class="col-4 d-flex align-items-center">
+                                    <label class="form-label small text-muted me-2 mb-0">Тип порта:</label>
+                                    {{ f.port_type }}
+                                </div>
+                                <div class="col-4 d-flex align-items-center">
+                                    <label class="form-label small text-muted me-2 mb-0">Кол-во портов:</label>
+                                    {{ f.number }}
+                                </div>
+                                <div class="col-2 form-check">
+                                    {{ f.is_used }}
+                                    <label class="form-check-label small">занят</label>
+                                </div>
+                                <div class="col-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Удалить">✕</button>
+                                </div>
+                            </div>
+                            <div class="col-4 d-flex align-items-center">
+                                <label class="form-label small text-muted me-2 mb-0">Комментарии:</label>
+                                {{ f.comment }}
+                            </div>
+                            {% if f.errors %}
+                                {% for field_name, errors in f.errors.items %}
+                                    {% for e in errors %}
+                                        <div class="text-danger small">{{ field_name }}: {{ e }}</div>
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                        <template id="ports-empty-form">
+                            <div class="border rounded p-2 mb-2 port-row">
+                                {{ ports_formset.empty_form.id }}
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-4 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-0 d-block">Тип порта:</label>
+                                        {{ ports_formset.empty_form.port_type }}
+                                    </div>
+                                    <div class="col-4 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-0 d-block">Кол-во портов:</label>
+                                        {{ ports_formset.empty_form.number }}
+                                    </div>
+                                    <div class="col-2 form-check">
+                                        {{ ports_formset.empty_form.is_used }}
+                                        <label class="form-check-label small">занят</label>
+                                    </div>
+                                    <div class="col-2">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-row">✕</button>
+                                    </div>
+                                    <div class="col-4 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-0 d-block">Комментарии:</label>
+                                        {{ ports_formset.empty_form.comment }}
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    {% for e in ports_formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Блоки питания</span>
+                    <button type="button" class="btn btn-sm btn-primary" id="add-psu-row">＋ Добавить блок питания</button>
+                </div>
+                <div class="card-body">
+                    {{ psu_formset.management_form }}
+                    <div id="psu-formset-rows">
+                    {% for f in psu_formset %}
+                        <div class="border rounded p-2 mb-2 psu-row">
+                            {{ f.id }}
+                            {{ f.slot_number }}
+                            <div class="row g-2 align-items-end">
+                                <div class="col-4 d-flex align-items-center">
+                                    <label class="form-label small text-muted mb-1 d-block psu-number-label">
+                                        Блок питания №{{ f.instance.slot_number|default:forloop.counter }}
+                                    </label>
+                                </div>
+                                <div class="col-6 d-flex align-items-center">
+                                    <label class="form-label small text-muted mb-1 d-block">Напряжение:</label>
+                                    {{ f.voltage }}
+                                </div>
+                                <div class="col-2 text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Удалить">✕</button>
+                                </div>
+                                <div class="col-6 d-flex align-items-center">
+                                    <label class="form-label small text-muted mb-0 d-block">Комментарии:</label>
+                                    {{ f.comment }}
+                                </div>
+                            </div>
+                            {% if f.errors %}
+                                {% for field_name, errors in f.errors.items %}
+                                    {% for e in errors %}
+                                        <div class="text-danger small">{{ field_name }}: {{ e }}</div>
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                        <template id="psu-empty-form">
+                            <div class="border rounded p-2 mb-2 psu-row">
+                                {{ psu_formset.empty_form.id }}
+                                {{ psu_formset.empty_form.slot_number }}
+                                <div class="row g-2 align-items-end">
+                                    <div class="col-4 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-1 d-block psu-number-label">
+                                            Блок питания №?
+                                        </label>
+                                    </div>
+                                    <div class="col-6 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-1 d-block">Напряжение:</label>
+                                        {{ psu_formset.empty_form.voltage }}
+                                    </div>
+                                    <div class="col-2 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-row" title="Удалить">✕</button>
+                                    </div>
+                                    <div class="col-6 d-flex align-items-center">
+                                        <label class="form-label small text-muted mb-0 d-block">Комментарии:</label>
+                                        {{ psu_formset.empty_form.comment }}
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    {% for e in psu_formset.non_form_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between">
+        <a href="{% url 'app_units:equipment_list' %}" class="btn btn-secondary">Отмена</a>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </div>
+</form>
+
+{# ================= МОДАЛ: место установки ================= #}
+<div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Указать объект установки</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-2" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#loc-tab-tree" type="button" role="tab">
+                            В иерархии
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#loc-tab-free" type="button" role="tab">
+                            Вне иерархии
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="loc-tab-tree" role="tabpanel">
+                        <div id="location-tree" class="units-tree" style="max-height: 50vh;"></div>
+                    </div>
+                    <div class="tab-pane fade" id="loc-tab-free" role="tabpanel">
+                        <div class="mb-2">
+                            <label class="form-label">Тип места установки</label>
+                            <select id="free-location-type" class="form-select">
+                                <option value="">— выберите —</option>
+                                {% for lt in location_types %}
+                                    <option value="{{ lt.pk }}">{{ lt.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-text">
+                            Выберите тип (Склад, Блок-бокс, Кабинет), затем уточните в поле
+                            «Уточнение места установки».
+                        </div>
+                        <button type="button" class="btn btn-primary mt-2" id="free-location-apply">
+                            Применить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ================= МОДАЛ: зона ответственности ================= #}
+<div class="modal fade" id="responsibilityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Указать зону ответственности</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs mb-2" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-company" type="button" role="tab">
+                            Подразделения Общества
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-us" type="button" role="tab">
+                            Подразделения УС
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" data-bs-toggle="tab"
+                                data-bs-target="#resp-tab-partner" type="button" role="tab">
+                            Контрагенты
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="resp-tab-company" role="tabpanel">
+                        <div class="list-group" id="resp-list-company"></div>
+                    </div>
+                    <div class="tab-pane fade" id="resp-tab-us" role="tabpanel">
+                        <div class="list-group" id="resp-list-us"></div>
+                    </div>
+                    <div class="tab-pane fade" id="resp-tab-partner" role="tabpanel">
+                        <div class="list-group" id="resp-list-partner"></div>
+                    </div>
+                </div>
+                <hr>
+                <button type="button" class="btn btn-outline-secondary" id="resp-clear">
+                    Снять зону ответственности
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    /* ============================================================
+       1. Автозаполнение модификаций по выбранной модели оборудования
+       ============================================================ */
+    const equipmentSelect = document.getElementById('{{ form.equipment.id_for_label }}');
+    const modificationSelect = document.getElementById('{{ form.modification.id_for_label }}');
+    const modsUrl = "{% url 'app_units:api_modifications' %}";
+
+    function reloadModifications(equipmentId) {
+        if (!modificationSelect) return;
+        const currentValue = modificationSelect.value;   // запоминаем выбор
+        modificationSelect.innerHTML = '<option value="">— выберите —</option>';
+        if (!equipmentId) return;
+        fetch(modsUrl + '?equipment=' + encodeURIComponent(equipmentId))
+            .then(r => r.json())
+            .then(items => {
+                items.forEach(it => {
+                    const opt = document.createElement('option');
+                    opt.value = it.id;
+                    opt.textContent = it.name;
+                    modificationSelect.appendChild(opt);
+                });
+                if (currentValue) {
+                    modificationSelect.value = currentValue;   // восстанавливаем
+                }
+            });
+    }
+
+    if (equipmentSelect) {
+        equipmentSelect.addEventListener('change', function () {
+            reloadModifications(this.value);
+        });
+        if (equipmentSelect.value) {
+            reloadModifications(equipmentSelect.value);
+        }
+    }
+
+    /* ============================================================
+       2. Модал «Место установки»
+       ============================================================ */
+    const locationTreeUrl = "{% url 'app_units:api_location_tree' %}";
+    let locationTreeLoaded = false;
+
+    function renderNode(node) {
+        const li = document.createElement('li');
+        const div = document.createElement('div');
+        div.className = 'node';
+        const hasChildren = node.children && node.children.length > 0;
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'toggle' + (hasChildren ? '' : ' empty');
+        toggle.textContent = '+';
+        div.appendChild(toggle);
+
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = 'node-link';
+        a.textContent = node.name + (node.is_active ? '' : ' (неактивен)');
+        a.addEventListener('click', function (e) {
+            e.preventDefault();
+            applyLocationChoice(node);
+        });
+        div.appendChild(a);
+
+        li.appendChild(div);
+
+        if (hasChildren) {
+            const ul = document.createElement('ul');
+            ul.className = 'children';
+            node.children.forEach(c => ul.appendChild(renderNode(c)));
+            li.appendChild(ul);
+
+            toggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const isOpen = ul.classList.toggle('open');
+                toggle.textContent = isOpen ? '−' : '+';
+            });
+        }
+        return li;
+    }
+
+    function loadLocationTree() {
+        if (locationTreeLoaded) return;
+        fetch(locationTreeUrl + '?active_only=1')
+            .then(r => r.json())
+            .then(tree => {
+                const container = document.getElementById('location-tree');
+                container.innerHTML = '';
+                if (!tree.length) {
+                    container.innerHTML = '<div class="text-muted">Объектов нет</div>';
+                } else {
+                    const ul = document.createElement('ul');
+                    tree.forEach(n => ul.appendChild(renderNode(n)));
+                    container.appendChild(ul);
+                }
+                locationTreeLoaded = true;
+            });
+    }
+
+    const locationModalEl = document.getElementById('locationModal');
+    if (locationModalEl) {
+        locationModalEl.addEventListener('shown.bs.modal', loadLocationTree);
+    }
+
+    function applyLocationChoice(node) {
+        const setField = (name, val) => {
+            const f = document.querySelector('input[name="' + name + '"]');
+            if (f) f.value = val || '';
+        };
+
+        // Очищаем все уровни иерархии
+        setField('telecom_box', '');
+        setField('room', '');
+        setField('building', '');
+        setField('area', '');
+
+        // Записываем нужный уровень
+        if (node.type === 'box')           setField('telecom_box', node.pk);
+        else if (node.type === 'room')     setField('room', node.pk);
+        else if (node.type === 'building') setField('building', node.pk);
+        else if (node.type === 'area')     setField('area', node.pk);
+
+        // Тип места установки — из узла (если пришёл)
+        if (node.location_type_id) {
+            setField('location_type', node.location_type_id);
+        }
+
+        // Отображаем полный путь
+        const display = document.querySelector('input[name="location_display"]');
+        if (display) display.value = node.path || node.name;
+
+        // Закрываем модал
+        const modal = bootstrap.Modal.getInstance(locationModalEl);
+        if (modal) modal.hide();
+    }
+
+    const freeApply = document.getElementById('free-location-apply');
+    if (freeApply) {
+        freeApply.addEventListener('click', function () {
+            const ltId = document.getElementById('free-location-type').value;
+            if (!ltId) return;
+
+            const setField = (name, val) => {
+                const f = document.querySelector('input[name="' + name + '"]');
+                if (f) f.value = val || '';
+            };
+            setField('location_type', ltId);
+            setField('telecom_box', '');
+            setField('room', '');
+            setField('building', '');
+            setField('area', '');
+
+            const display = document.querySelector('input[name="location_display"]');
+            const note = document.querySelector('input[name="location_note"]');
+            if (display) {
+                display.value = 'Вне иерархии: ' + (note ? note.value : '');
+            }
+            const modal = bootstrap.Modal.getInstance(locationModalEl);
+            if (modal) modal.hide();
+        });
+    }
+
+    /* ============================================================
+       3. Модал «Зона ответственности»
+       ============================================================ */
+    const respUrl = "{% url 'app_units:api_responsibility_options' %}";
+    let respLoaded = false;
+
+    function renderRespList(containerId, items, fieldName) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = '';
+        if (!items.length) {
+            container.innerHTML = '<div class="text-muted p-2">Нет данных</div>';
+            return;
+        }
+        items.forEach(it => {
+            const a = document.createElement('a');
+            a.href = '#';
+            a.className = 'list-group-item list-group-item-action';
+            a.textContent = it.name;
+            a.addEventListener('click', function (e) {
+                e.preventDefault();
+                const setField = (name, val) => {
+                    const f = document.querySelector('input[name="' + name + '"]');
+                    if (f) f.value = val || '';
+                };
+                setField('responsible_division_company', '');
+                setField('responsible_division_us', '');
+                setField('responsible_partner', '');
+                setField(fieldName, it.id);
+                const display = document.querySelector('input[name="responsibility_display"]');
+                if (display) display.value = it.name;
+                const modal = bootstrap.Modal.getInstance(respModalEl);
+                if (modal) modal.hide();
+            });
+            container.appendChild(a);
+        });
+    }
+
+    function loadResponsibility() {
+        if (respLoaded) return;
+        fetch(respUrl)
+            .then(r => r.json())
+            .then(data => {
+                renderRespList('resp-list-company', data.division_company, 'responsible_division_company');
+                renderRespList('resp-list-us', data.division_us, 'responsible_division_us');
+                renderRespList('resp-list-partner', data.partner, 'responsible_partner');
+                respLoaded = true;
+            });
+    }
+
+    const respModalEl = document.getElementById('responsibilityModal');
+    if (respModalEl) {
+        respModalEl.addEventListener('shown.bs.modal', loadResponsibility);
+    }
+
+    const respClear = document.getElementById('resp-clear');
+    if (respClear) {
+        respClear.addEventListener('click', function () {
+            ['responsible_division_company', 'responsible_division_us', 'responsible_partner']
+                .forEach(n => {
+                    const f = document.querySelector('input[name="' + n + '"]');
+                    if (f) f.value = '';
+                });
+            const display = document.querySelector('input[name="responsibility_display"]');
+            if (display) display.value = '';
+            const modal = bootstrap.Modal.getInstance(respModalEl);
+            if (modal) modal.hide();
+        });
+    }
+
+    /* ============================================================
+       4. Динамическое добавление строк формсетов (порты, БП)
+       ============================================================ */
+    function makeAddRow(opts) {
+        const btn = document.getElementById(opts.buttonId);
+        const container = document.getElementById(opts.containerId);
+        const templateEl = document.getElementById(opts.templateId);
+        if (!btn || !container || !templateEl) return;
+
+        btn.addEventListener('click', function () {
+            const totalInput = document.querySelector(
+                'input[name="' + opts.totalInputName + '"]'
+            );
+            if (!totalInput) return;
+
+            const idx = parseInt(totalInput.value, 10);
+            const html = templateEl.innerHTML.replace(/__prefix__/g, String(idx));
+            container.insertAdjacentHTML('beforeend', html);
+            totalInput.value = idx + 1;
+
+            if (typeof opts.onAdd === 'function') {
+                opts.onAdd(idx, container);
+            }
+        });
+
+        container.addEventListener('click', function (e) {
+            const btnDel = e.target.closest('.remove-row');
+            if (!btnDel) return;
+            e.preventDefault();
+            const row = btnDel.closest('.' + opts.rowClass);
+            if (!row) return;
+            const del = row.querySelector('input[name$="-DELETE"]');
+            if (del) {
+                del.checked = true;
+                row.style.display = 'none';
+            } else {
+                row.remove();
+            }
+        });
+    }
+
+    makeAddRow({
+        buttonId: 'add-port-row',
+        totalInputName: '{{ ports_formset.prefix }}-TOTAL_FORMS',
+        containerId: 'ports-formset-rows',
+        templateId: 'ports-empty-form',
+        rowClass: 'port-row',
+    });
+
+    makeAddRow({
+        buttonId: 'add-psu-row',
+        totalInputName: '{{ psu_formset.prefix }}-TOTAL_FORMS',
+        containerId: 'psu-formset-rows',
+        templateId: 'psu-empty-form',
+        rowClass: 'psu-row',
+        onAdd: function (idx, container) {
+            const rows = container.querySelectorAll('.psu-row');
+            const row = rows[rows.length - 1];
+            if (!row) return;
+
+            const num = idx + 1;
+
+            const slotInput = row.querySelector('input[name$="-slot_number"]');
+            if (slotInput) slotInput.value = num;
+
+            const label = row.querySelector('.psu-number-label');
+            if (label) label.textContent = 'Блок питания №' + num;
+        },
+    });
+})();
+</script>
+{% endblock %}

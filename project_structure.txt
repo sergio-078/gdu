@@ -1,0 +1,73 @@
+.
+├── app_dictionary
+│   ├── admin.py
+│   ├── apps.py
+│   ├── forms.py
+│   ├── __init__.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_ats_powersupply_router_rrs_switch.py
+│   │   ├── 0003_equipment_delete_ats_delete_powersupply_and_more.py
+│   │   ├── 0004_equipment_country.py
+│   │   ├── 0005_country.py
+│   │   ├── 0006_manufacturer.py
+│   │   ├── 0007_manufacturer_name_short.py
+│   │   ├── 0008_alter_manufacturer_name_short.py
+│   │   ├── 0009_alter_country_options_alter_manufacturer_options.py
+│   │   ├── 0010_type.py
+│   │   ├── 0011_equipment_fk.py
+│   │   ├── 0012_equipment_drop_country.py
+│   │   ├── 0013_status_alter_equipment_options.py
+│   │   ├── 0014_service.py
+│   │   ├── 0015_serviceviolation.py
+│   │   ├── 0016_worktype.py
+│   │   ├── 0017_divisioncompany_alter_area_options_and_more.py
+│   │   ├── 0018_divisionus.py
+│   │   ├── 0019_historicalarea_historicalbuilding_historicalcountry_and_more.py
+│   │   ├── 0020_partner_historicalpartner.py
+│   │   ├── 0021_alter_divisioncompany_name_alter_divisionus_name_and_more.py
+│   │   ├── 0022_role_historicalrole.py
+│   │   ├── 0023_postuser_historicalpostuser_historicaluserdictionary_and_more.py
+│   │   └── __init__.py
+│   ├── models.py
+│   ├── templates
+│   │   ├── dictionary_confirm_delete.html
+│   │   ├── dictionary_form.html
+│   │   ├── dictionary_list.html
+│   │   ├── dictionary_tree.html
+│   │   └── field_history.html
+│   ├── templatetags
+│   │   ├── breadcrumbs_tags.py
+│   │   └── __init__.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── .idea
+│   ├── .gitignore
+│   ├── inspectionProfiles
+│   │   └── profiles_settings.xml
+│   ├── misc.xml
+│   ├── modules.xml
+│   ├── ProjectGDU_1.iml
+│   └── workspace.xml
+├── manage.py
+├── project_structure.txt
+├── proj_gdu
+│   ├── asgi.py
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── static
+│   ├── css
+│   │   └── base.css
+│   └── js
+│       └── base.js
+└── templates
+    ├── base.html
+    └── архив
+        ├── base_1.html
+        ├── base_2.html
+        └── base_3.html
+
+13 directories, 58 files

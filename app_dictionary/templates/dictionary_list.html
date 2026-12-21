@@ -1,0 +1,586 @@
+{% extends 'base.html' %}
+{% load breadcrumbs_tags %}
+
+{% block title %}{{ model_name|default:"Справочник" }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+
+        {# ======================= ШАПКА ======================= #}
+        <div class="d-flex justify-content-between align-items-center mb-4 gap-3">
+            <h1 class="mb-0">📖 {{ model_name|default:"Справочник" }}</h1>
+
+            {% if dictionaries_list %}
+            <div class="dropdown text-center">
+                <button class="btn btn-outline-secondary dropdown-toggle"
+                        type="button"
+                        id="dictSwitcher"
+                        onclick="event.preventDefault(); this.parentElement.classList.toggle('show');">
+                    ⇄ Перейти к справочнику
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="dictSwitcher"
+                    style="max-height: 60vh; overflow-y: auto;">
+                    {% for url_name, label, icon, model_key in dictionaries_list %}
+                        <li>
+                            <a class="dropdown-item {% if model_key == current_model %}active{% endif %}"
+                               href="{% url url_name %}">
+                                {{ label }}{% if model_key == current_model %} ✔{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <a href="{% url create_url %}" class="btn btn-primary">
+                ＋ Добавить
+            </a>
+        </div>
+
+        {# ================== ФИЛЬТР ПО СТРАНЕ (Manufacturer) ================== #}
+        {% if current_model == 'manufacturer' %}
+            <form method="get" class="card mb-3">
+                <div class="card-body py-3 d-flex align-items-end gap-3 flex-wrap">
+                    <div>
+                        <label class="form-label small text-muted mb-1">Страна</label>
+                        <select name="country" class="form-select" onchange="this.form.submit()">
+                            <option value="">— все —</option>
+                            {% for c in country_choices %}
+                                <option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == selected_country %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <a href="{% url list_url %}" class="btn btn-outline-secondary">✕ Сбросить</a>
+                </div>
+            </form>
+        {% endif %}
+
+        {# ================== ФИЛЬТР ПО ТИПУ (Equipment) ================== #}
+        {% if current_model == 'equipment' %}
+        <form method="get" class="card mb-3">
+            <div class="card-body py-3 d-flex align-items-end gap-3 flex-wrap">
+                <div>
+                    <label class="form-label small text-muted mb-1">Тип оборудования</label>
+                    <select name="type" class="form-select" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for key, label in type_choices %}
+                            <option value="{{ key }}" {% if key|stringformat:"s" == selected_type %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <a href="{% url list_url %}" class="btn btn-outline-secondary">✕ Сбросить</a>
+            </div>
+        </form>
+        {% endif %}
+
+        {# ================== ФИЛЬТР ПО модификациям (equipmentmodification) ================== #}
+        {% if current_model == 'equipmentmodification' %}
+        <form method="get" class="card mb-3">
+            <div class="card-body py-3 d-flex align-items-end gap-3 flex-wrap">
+                <div>
+                    <label class="form-label small text-muted mb-1">Модель оборудования</label>
+                    <select name="equipment" class="form-select" onchange="this.form.submit()">
+                        <option value="">— все —</option>
+                        {% for key, label in equipment_choices %}
+                            <option value="{{ key }}" {% if key|stringformat:"s" == selected_equipment %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <a href="{% url list_url %}" class="btn btn-outline-secondary">✕ Сбросить</a>
+            </div>
+        </form>
+        {% endif %}
+
+        {# ================== ПАНЕЛЬ ФИЛЬТРОВ (только для иерархических справочников) ================== #}
+        {% if filter_options %}
+        <form method="get" class="card mb-3">
+            <div class="card-body py-3">
+                <div class="row g-2 align-items-end">
+
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">Фильтровать по</label>
+                        <select name="filter_field" id="filter_field" class="form-select"
+                                onchange="this.form.submit()">
+                            <option value="">— не выбрано —</option>
+                            {% for key, label in filter_options %}
+                                <option value="{{ key }}"
+                                        {% if key == filter_field %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">Значение</label>
+                        <select name="filter_value" class="form-select"
+                                {% if not value_options %}disabled{% endif %}>
+                            <option value="">— все —</option>
+                            {% for vid, vname in value_options %}
+                                <option value="{{ vid }}"
+                                        {% if vid|stringformat:"s" == filter_value %}selected{% endif %}>
+                                    {{ vname }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 d-flex gap-2 align-items-center">
+                        <button type="submit" class="btn btn-primary">
+                            ⧩ Применить
+                        </button>
+                        <a href="{% url list_url %}" class="btn btn-outline-secondary">
+                            ✕ Сбросить
+                        </a>
+
+                        <div class="form-check ms-auto">
+                            <input class="form-check-input" type="checkbox"
+                                   name="active_only" value="1"
+                                   id="active_only"
+                                   {% if active_only %}checked{% endif %}
+                                   onchange="this.form.submit()">
+                            <label class="form-check-label small" for="active_only">
+                                Только активные
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+        {% endif %}
+
+        {# ================== ТАБЛИЦА ================== #}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        {% if current_model == 'equipment' %}
+                            <th>Наименование (модель)</th>
+                            <th style="width: 160px;">Тип</th>
+                            <th>Производитель</th>
+                            <th>Страна (из производителя)</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'country' %}
+                            <th>Страна производителя</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'manufacturer' %}
+                            <th>Производитель</th>
+                            <th style="width: 160px;">Краткое наименование</th>
+                            <th>Страна производителя</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'type' %}
+                            <th>Тип оборудования</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'equipmentmodification' %}
+                            <th>Модель оборудования</th>
+                            <th>Модификация</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'status' %}
+                            <th>Статус оборудования</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'service' %}
+                            <th>Наименование сервиса</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'serviceviolation' %}
+                            <th>Нарушение сервиса</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'worktype' %}
+                            <th>Вид работы</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'divisioncompany' %}
+                            <th>Подразделение Общества</th>
+                            <th>Контактная информация</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'divisionus' %}
+                            <th>Подразделение УС</th>
+                            <th>Контактная информация</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'partner' %}
+                            <th>Контрагент УС</th>
+                            <th>Контактная информация</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'role' %}
+                            <th>Роль пользователя</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'postuser' %}
+                            <th>Должность пользователя</th>
+                            <th>Примечание</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% elif current_model == 'userdictionary' %}
+                            <th>ФИО</th>
+                            <th>Наименование должности</th>
+                            <th style="width: 160px;">Роль пользователя</th>
+                            <th>Учётная запись</th>
+                            <th>Подразделение</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+
+                        {% else %}
+                            {# иерархические справочники: TerritorialSubject, TerritorialRegion, Territory, Area, Building, Room, TelecomBox #}
+                            <th>Наименование</th>
+                            <th style="width: 90px;">Активен</th>
+                            <th style="width: 120px;">Действия</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            {% if current_model == 'equipment' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'type' %}" class="field-link">
+                                        {{ item.type.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'vendor' %}" class="field-link">
+                                        {{ item.vendor.name_short|default:item.vendor.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'vendor_country' %}" class="field-link">
+                                        {{ item.vendor.country.name|default:"—" }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'country' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'manufacturer' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name_short' %}" class="field-link">
+                                        {{ item.name_short|default:"—" }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'country' %}" class="field-link">
+                                        {{ item.country.name|default:"—" }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'type' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'equipmentmodification' %}
+                                <td>{{ item.equipment.name }}</td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'status' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'service' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'serviceviolation' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'worktype' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'divisioncompany' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'contact' %}" class="field-link">
+                                        {{ item.contact|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'divisionus' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'contact' %}" class="field-link">
+                                        {{ item.contact|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'partner' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'contact' %}" class="field-link">
+                                        {{ item.contact|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'role' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'postuser' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'comment' %}" class="field-link">
+                                        {{ item.comment|default:"—"|truncatechars:120 }}
+                                    </a>
+                                </td>
+
+                            {% elif current_model == 'userdictionary' %}
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'name' %}" class="field-link">
+                                        {{ item.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'post' %}" class="field-link">
+                                        {{ item.post.name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'role' %}" class="field-link">
+                                        {{ item.role }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'account' %}" class="field-link">
+                                        {{ item.account }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{% url 'app_dictionary:field_history' current_model item.pk 'division' %}" class="field-link">
+                                        {{ item.division }}
+                                    </a>
+                                </td>
+
+                            {% else %}
+                                <td>
+                                    {% for crumb in item.breadcrumbs %}
+                                        <a href="{{ crumb.url }}"
+                                        class="crumb-link {% if forloop.last %}fw-bold text-body{% else %}text-muted{% endif %}">
+                                            {{ crumb.name }}
+                                        </a>
+                                        {% if not forloop.last %}<span class="text-muted"> / </span>{% endif %}
+                                    {% endfor %}
+                                </td>
+                            {% endif %}
+
+                            <td>
+                                {% if item.is_active %}
+                                    <span class="badge bg-success">Да</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Нет</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-nowrap">
+                                <a href="{% url update_url item.pk %}"
+                                class="btn btn-sm btn-outline-primary" title="Редактировать">✎</a>
+                                <a href="{% url delete_url item.pk %}"
+                                class="btn btn-sm btn-outline-danger" title="Удалить"
+                                onclick="return confirm('Удалить запись?')">🗑</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="
+                                {% if current_model == 'equipment' %}6
+                                {% elif current_model == 'country' %}4
+                                {% elif current_model == 'manufacturer' %}6
+                                {% elif current_model == 'type' %}4
+                                {% elif current_model == 'equipmentmodification' %}5
+                                {% elif current_model == 'status' %}4
+                                {% elif current_model == 'service' %}4
+                                {% elif current_model == 'serviceviolation' %}4
+                                {% elif current_model == 'worktype' %}4
+                                {% elif current_model == 'divisioncompany' %}5
+                                {% elif current_model == 'divisionus' %}5
+                                {% elif current_model == 'partner' %}5
+                                {% elif current_model == 'role' %}4
+                                {% elif current_model == 'postuser' %}4
+                                {% elif current_model == 'userdictionary' %}7
+                                {% else %}3{% endif %}"
+                                class="text-center text-muted py-4">
+                                Записей не найдено
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# ================== ПАГИНАЦИЯ ================== #}
+        {% if is_paginated %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                                &laquo;
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+                    </li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                                &raquo;
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление коммутатора{% endblock %}
+
+{% block content %}
+<div class="card border-danger col-md-6 mx-auto">
+    <div class="card-header bg-danger text-white">Удаление</div>
+    <div class="card-body">
+        <p>Удалить <strong>{{ object }}</strong>?</p>
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'app_units:equipment_detail' object.pk %}" class="btn btn-secondary">
+                    Отмена
+                </a>
+                <button type="submit" class="btn btn-danger">Удалить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
