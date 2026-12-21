@@ -28,6 +28,10 @@
 │   │   ├── 0021_alter_divisioncompany_name_alter_divisionus_name_and_more.py
 │   │   ├── 0022_role_historicalrole.py
 │   │   ├── 0023_postuser_historicalpostuser_historicaluserdictionary_and_more.py
+│   │   ├── 0024_equipmentmodification_locationtype_porttype_and_more.py
+│   │   ├── 0025_historicaltype_code_type_code_and_more.py
+│   │   ├── 0026_alter_equipmentmodification_options_and_more.py
+│   │   ├── 0027_remove_type_unique_type_code_non_empty_and_more.py
 │   │   └── __init__.py
 │   ├── models.py
 │   ├── templates
@@ -42,15 +46,60 @@
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
-├── .idea
-│   ├── .gitignore
-│   ├── inspectionProfiles
-│   │   └── profiles_settings.xml
-│   ├── misc.xml
-│   ├── modules.xml
-│   ├── ProjectGDU_1.iml
-│   └── workspace.xml
+├── app_search
+│   ├── admin.py
+│   ├── apps.py
+│   ├── entities
+│   │   ├── dictionary.py
+│   │   ├── __init__.py
+│   │   └── units.py
+│   ├── forms.py
+│   ├── __init__.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   └── __init__.py
+│   ├── models.py
+│   ├── registry.py
+│   ├── templates
+│   │   └── search.html
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── app_units
+│   ├── admin.py
+│   ├── apps.py
+│   ├── constants.py
+│   ├── forms.py
+│   ├── __init__.py
+│   ├── migrations
+│   │   ├── 0001_initial.py
+│   │   ├── 0002_alter_equipmentitem_manufacturer.py
+│   │   ├── 0003_equipmentitem_location_snapshot_and_more.py
+│   │   ├── 0004_delete_historicalswitch.py
+│   │   ├── 0005_historicalswitch.py
+│   │   ├── 0006_router_historicalrouter.py
+│   │   └── __init__.py
+│   ├── models.py
+│   ├── templates
+│   │   ├── equipment_detail.html
+│   │   ├── equipment_list.html
+│   │   ├── equipment_move.html
+│   │   ├── field_history.html
+│   │   ├── router_form.html
+│   │   ├── router_list.html
+│   │   ├── switch_confirm_delete.html
+│   │   ├── switch_form.html
+│   │   ├── switch_list.html
+│   │   └── units_tree.html
+│   ├── templatetags
+│   │   ├── __init__.py
+│   │   └── units_tags.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── .gitignore
 ├── manage.py
+├── project.structure.txt
 ├── project_structure.txt
 ├── proj_gdu
 │   ├── asgi.py
@@ -60,9 +109,11 @@
 │   └── wsgi.py
 ├── static
 │   ├── css
-│   │   └── base.css
+│   │   ├── base.css
+│   │   └── bootstrap.min.css
 │   └── js
-│       └── base.js
+│       ├── base.js
+│       └── bootstrap.bundle.min.js
 └── templates
     ├── base.html
     └── архив
@@ -70,4 +121,4 @@
         ├── base_2.html
         └── base_3.html
 
-13 directories, 58 files
+19 directories, 103 files
