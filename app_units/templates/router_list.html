@@ -279,6 +279,8 @@
                            class="btn btn-sm btn-outline-primary" title="Редактировать">✎</a>
                         <a href="{% url 'app_units:equipment_move' item.pk %}"
                            class="btn btn-sm btn-outline-secondary" title="Переместить">➜</a>
+                        <a href="{% url 'app_units:router_create' %}?copy_from={{ item.pk }}"
+                           class="btn btn-sm btn-outline-secondary" title="Копировать">📋</a>
                     </td>
                 </tr>
             {% endfor %}

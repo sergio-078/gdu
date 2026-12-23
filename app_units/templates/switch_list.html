@@ -210,6 +210,7 @@
     <table class="table table-striped table-hover switch-table" id="switch-table">
         <thead>
             <tr>
+                <th style="width: 1%;"></th>
                 {% for key, label in column_defs %}
                     <th data-col="{{ key }}" class="col-{{ key }}">{{ label }}</th>
                 {% endfor %}
@@ -219,6 +220,11 @@
         <tbody>
             {% for item in items %}
                 <tr>
+                    <td class="text-nowrap">
+                        <a href="{% url 'app_units:switch_create' %}?copy_from={{ item.pk }}"
+                           class="btn btn-sm btn-outline-secondary"
+                           title="Копировать в новый коммутатор">⧉</a>
+                    </td>
                     {% for key, label in column_defs %}
                         <td data-col="{{ key }}" class="col-{{ key }}">
                             {% if key == 'name' %}
@@ -246,9 +252,13 @@
                                     {{ item.location_type.name }}
                                 </a>
                             {% elif key == 'location_display' %}
-                                {{ item.location_display }}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'location_snapshot' %}" class="field-link">
+                                    {{ item.location_display }}
+                                </a>
                             {% elif key == 'responsibility' %}
-                                {{ item.responsibility_display }}
+                                <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'responsibility_snapshot' %}" class="field-link">
+                                    {{ item.responsibility_display }}
+                                </a>
                             {% elif key == 'manufacture_date' %}
                                 <a href="{% url 'app_units:field_history' 'equipmentitem' item.pk 'manufacture_date' %}" class="field-link">
                                     {{ item.manufacture_date_display }}

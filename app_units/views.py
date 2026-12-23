@@ -338,13 +338,70 @@ class SwitchCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     form_class = SwitchForm
     template_name = 'switch_form.html'
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        copy_from = self.request.GET.get('copy_from')
+        if copy_from and copy_from.isdigit():
+            src = Switch.objects.filter(pk=int(copy_from)).first()
+            if src:
+                self._copy_source = src
+                kwargs['initial'] = {
+                    'equipment': src.equipment_id,
+                    'modification': src.modification_id,
+                    'inventory_number': src.inventory_number,
+                    'serial_number': '',
+                    'manufacture_date': src.manufacture_date,
+                    'commissioning_date': src.commissioning_date,
+                    'location_type': src.location_type_id,
+                    'telecom_box': src.telecom_box_id,
+                    'room': src.room_id,
+                    'building': src.building_id,
+                    'area': src.area_id,
+                    'location_note': src.location_note,
+                    'responsible_division_company': src.responsible_division_company_id,
+                    'responsible_division_us': src.responsible_division_us_id,
+                    'responsible_partner': src.responsible_partner_id,
+                    'is_active': src.is_active,
+                    'comment': src.comment,
+                    'location_display': src.location_display,
+                    'responsibility_display': src.responsibility_display,
+                }
+        return kwargs
+
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx['location_types'] = LocationType.objects.filter(is_active=True).order_by('name')
         if 'ports_formset' not in ctx:
-            ctx['ports_formset'] = EquipmentPortFormSet(instance=self.object)
-            ctx['psu_formset'] = PowerSupplyUnitFormSet(instance=self.object)
+            src = getattr(self, '_copy_source', None)
+            if src:
+                # начальные данные для формсетов — копии портов/БП исходного
+                port_initial = [
+                    {'port_type': p.port_type_id, 'number': p.number,
+                     'is_used': False, 'comment': p.comment}
+                    for p in src.ports.all()
+                ]
+                psu_initial = [
+                    {'slot_number': psu.slot_number, 'voltage': psu.voltage_id,
+                     'comment': psu.comment}
+                    for psu in src.power_supplies.all()
+                ]
+                ctx['ports_formset'] = EquipmentPortFormSet(
+                    instance=self.object, initial=port_initial,
+                )
+                ctx['psu_formset'] = PowerSupplyUnitFormSet(
+                    instance=self.object, initial=psu_initial,
+                )
+            else:
+                ctx['ports_formset'] = EquipmentPortFormSet(instance=self.object)
+                ctx['psu_formset'] = PowerSupplyUnitFormSet(instance=self.object)
         return ctx
+
+    def get(self, request, *args, **kwargs):
+        copy_from = request.GET.get('copy_from')
+        self._copy_source = None
+        if copy_from and copy_from.isdigit():
+            self._copy_source = Switch.objects.filter(pk=int(copy_from)).first()
+        return super().get(request, *args, **kwargs)
 
     @transaction.atomic
     def form_valid(self, form):
@@ -361,10 +418,8 @@ class SwitchCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
 
         ports_formset.save()
         psu_formset.save()
-                # важно: явный EquipmentItem.save() → simple_history пишет HistoricalEquipmentItem
         EquipmentItem.objects.get(pk=self.object.pk).save()
 
-        # self.object.save()
         messages.success(self.request, 'Коммутатор добавлен.')
         return redirect(self.get_success_url())
 
@@ -1284,6 +1339,43 @@ class RouterCreateView(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Router
     form_class = RouterForm
     template_name = 'router_form.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        copy_from = self.request.GET.get('copy_from')
+        if copy_from and copy_from.isdigit():
+            src = Router.objects.filter(pk=int(copy_from)).first()
+            if src:
+                self._copy_source = src
+                kwargs['initial'] = {
+                    'equipment': src.equipment_id,
+                    'modification': src.modification_id,
+                    'inventory_number': src.inventory_number,
+                    'serial_number': '',
+                    'manufacture_date': src.manufacture_date,
+                    'commissioning_date': src.commissioning_date,
+                    'location_type': src.location_type_id,
+                    'telecom_box': src.telecom_box_id,
+                    'room': src.room_id,
+                    'building': src.building_id,
+                    'area': src.area_id,
+                    'location_note': src.location_note,
+                    'responsible_division_company': src.responsible_division_company_id,
+                    'responsible_division_us': src.responsible_division_us_id,
+                    'responsible_partner': src.responsible_partner_id,
+                    'is_active': src.is_active,
+                    'comment': src.comment,
+                    'location_display': src.location_display,
+                    'responsibility_display': src.responsibility_display,
+                }
+        return kwargs
+
+    def get(self, request, *args, **kwargs):
+        copy_from = request.GET.get('copy_from')
+        self._copy_source = None
+        if copy_from and copy_from.isdigit():
+            self._copy_source = Router.objects.filter(pk=int(copy_from)).first()
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
